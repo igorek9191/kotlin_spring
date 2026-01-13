@@ -1,12 +1,13 @@
 package com.example.blog
 
+import org.springframework.data.mongodb.repository.MongoRepository
 import org.springframework.data.repository.CrudRepository
 
-interface ArticleRepository : CrudRepository<Article, Long> {
+interface ArticleRepository : MongoRepository<Article, String> {
     fun findBySlug(slug: String): Article?
     fun findAllByOrderByAddedAtDesc(): Iterable<Article>
 }
 
-interface UserRepository : CrudRepository<User, Long> {
+interface UserRepository : MongoRepository<User, String> {
     fun findByLogin(login: String): User?
 }

@@ -29,22 +29,27 @@ class HtmlController(
         val article = articleRepository.findBySlug(slug)
             ?: throw ResponseStatusException(NOT_FOUND, "This article does not exist")
 
+        // Для MongoDB используем прямой доступ к автору через ссылку
         val renderedArticle = article.render()
+
         model["title"] = renderedArticle.title
         model["article"] = renderedArticle
         return "article"
     }
 
     private fun Article.render(): RenderedArticle {
-        val author = userRepository.findById(author.id)
-            .orElseThrow { ResponseStatusException(NOT_FOUND, "Author not found") }
+        // Проверяем, что ссылка на автора инициализирована
+        if (author == null) {
+            throw ResponseStatusException(NOT_FOUND, "Author reference is missing")
+        }
 
+        // Для MongoDB используем прямое обращение к объекту автора
         return RenderedArticle(
             slug,
             title,
             headline,
             content,
-            author,
+            author!!,  // Используем объект User напрямую
             addedAt.format()
         )
     }

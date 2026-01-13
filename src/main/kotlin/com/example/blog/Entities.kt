@@ -1,28 +1,29 @@
 package com.example.blog
 
-import java.time.LocalDateTime
 import org.springframework.data.annotation.Id
-import org.springframework.data.relational.core.mapping.Table
-import org.springframework.data.relational.core.mapping.Column
-import org.springframework.data.jdbc.core.mapping.AggregateReference
+import org.springframework.data.mongodb.core.mapping.Document
+import java.time.LocalDateTime
 
-@Table("article")
-data class Article(
-    val title: String,
-    val headline: String,
-    val content: String,
-    @Column("author_id")
-    val author: AggregateReference<User, Long>,
-    val slug: String = title.toSlug(),
-    val addedAt: LocalDateTime = LocalDateTime.now(),
-    @Id val id: Long? = null
-)
-
-@Table("users")
+@Document(collection = "users")
 data class User(
+    @Id val id: String? = null, // Для MongoDB используем String (ObjectId)
+//    @Field(targetType = FieldType.ENCRYPTED)
     val login: String,
     val firstname: String,
     val lastname: String,
-    val description: String? = null,
-    @Id val id: Long? = null
+    val description: String? = null
+)
+
+@Document(collection = "articles")
+data class Article(
+    @Id val id: String? = null,
+    val title: String,
+    val headline: String,
+    val content: String,
+    val slug: String = title.toSlug(),
+    val addedAt: LocalDateTime = LocalDateTime.now(),
+
+    // Заменяем AggregateReference на DocumentReference
+//    @DocumentReference(lazy = true)
+    val author: User? = null
 )

@@ -1,0 +1,31 @@
+blog:
+  title: Blog
+  banner:
+    title: Warning
+    content: The blog will be down tomorrow.
+
+spring:
+  mongodb:
+    uri: mongodb://localhost:27017/testdb
+  kafka:
+    consumer:
+      group-id: demo-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+app:
+  topic:
+    input: demo-input
+    output: demo-output
+
+
+logging:
+  level:
+    org.springframework.boot.autoconfigure.mongo: TRACE
+    org.springframework.data.mongodb: DEBUG
+

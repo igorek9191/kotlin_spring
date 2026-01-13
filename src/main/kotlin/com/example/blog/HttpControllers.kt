@@ -15,14 +15,28 @@ class ArticleController(
     fun findAll() = articleRepository.findAllByOrderByAddedAtDesc().map { it.toDto() }
 
     @GetMapping("/{slug}")
-    fun findOne(@PathVariable slug: String) =
-        articleRepository.findBySlug(slug)?.toDto()
+    fun findOne(@PathVariable slug: String): ArticleDto {
+        val article = articleRepository.findBySlug(slug)
             ?: throw ResponseStatusException(NOT_FOUND, "This article does not exist")
 
+        return article.toDto()
+    }
+
     private fun Article.toDto(): ArticleDto {
-        val author = userRepository.findById(author.id)
-            .orElseThrow { ResponseStatusException(NOT_FOUND, "Author not found") }
-        return ArticleDto(slug, title, headline, content, author, addedAt.format())
+        // Проверяем наличие автора
+        val authorObj = author ?: throw ResponseStatusException(
+            NOT_FOUND,
+            "Author not found for article: ${this.title}"
+        )
+
+        return ArticleDto(
+            slug = slug,
+            title = title,
+            headline = headline,
+            content = content,
+            author = authorObj,  // Используем объект напрямую
+            addedAt = addedAt.format()
+        )
     }
 
     data class ArticleDto(
